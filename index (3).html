@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AcadLearn</title>
+    <!-- Tailwind CSS Engine for Interface Styles -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script>
+        // Apply saved theme before paint to avoid flash
+        (function() {
+            const saved = localStorage.getItem('ibs_theme_mode_v1');
+            if (saved === 'dark') document.documentElement.classList.add('dark');
+        })();
+    </script>
+    <style>
+        @custom-variant dark (&:where(.dark, .dark *));
+        /* Custom UI Scrollbar styling for list elements */
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark .custom-scrollbar::-webkit-scrollbar-track { background: #1e293b; }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; }
+
+        /* Attractive pulsing countdown timer styling */
+        @keyframes timerPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.25); }
+            50% { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0); }
+        }
+        .timer-glow {
+            animation: timerPulse 2s ease-in-out infinite;
+            background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
+        }
+        .dark .timer-glow {
+            background: linear-gradient(135deg, #1e293b 0%, #312e81 100%);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen dark:bg-slate-950 dark:text-slate-100 transition-colors">
+
+    <!-- Global Application Banner Navigation Area -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-xs dark:bg-slate-900 dark:border-slate-700">
+        <div class="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-blue-600 text-white p-2 rounded-lg font-bold tracking-wider text-xl shadow-xs">MBA</div>
+                    <div>
+                        <span class="font-bold text-slate-900 block text-sm leading-tight sm:text-base dark:text-white">AcadLearn</span>
+                        <span class="text-xs text-slate-500 block dark:text-slate-400">Academic Planner & Portfolio Tracker</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                        🎓 MBA Program (2026-2028)
+                    </span>
+                    <button onclick="toggleDarkMode()" id="darkModeToggleBtn" class="flex items-center justify-center w-9 h-9 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-sm cursor-pointer transition-colors dark:border-slate-600 dark:bg-slate-800 dark:hover:bg-slate-700" title="Toggle dark / light mode">
+                        <span id="darkModeToggleIcon">🌙</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN APP VIEWPORT LAYER CONTAINER -->
+    <main class="max-w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- ========================================================= -->
+        <!-- VIEW 1: MAIN HOMEPAGE PORTAL DASHBOARD VIEW               -->
+        <!-- ========================================================= -->
+        <div id="homeView" class="space-y-6">
+            
+            <!-- Global Target Horizon: Multi-Subject Exam Schedule Manager + Smart Scheduler Engine + Upcoming Exam/Chill Pill -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+
+                <!-- Multi-Subject Exam Schedule Manager -->
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 shadow-xs dark:bg-slate-900 dark:border-slate-700 min-w-0">
+                    <div class="flex justify-between items-center mb-3">
+                        <h1 class="text-sm font-black text-slate-900 tracking-tight flex items-center gap-1.5 dark:text-white break-words">🎯 Multi-Subject Exam Schedule Manager</h1>
+                    </div>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap block mb-2 dark:text-slate-500">Target Horizon Milestone</span>
+
+                    <!-- Add / Configure Row -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1 dark:text-slate-400">Select / Input Subject</label>
+                            <select id="multiExamSubjectSelect" class="w-full border border-slate-300 rounded-lg p-1.5 text-xs outline-hidden focus:ring-2 focus:ring-blue-500 dark:bg-slate-800 dark:border-slate-600 dark:text-white"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1 dark:text-slate-400">Target Exam Date</label>
+                            <input type="date" id="multiExamDateInput" class="w-full border border-slate-300 rounded-lg p-1.5 text-xs outline-hidden focus:ring-2 focus:ring-blue-500 dark:bg-slate-800 dark:border-slate-600 dark:text-white">
+                        </div>
+                    </div>
+                    <button onclick="addSubjectToHorizonSchedule()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-1.5 px-3 text-xs rounded-lg transition-colors cursor-pointer shadow-xs mb-3">
+                        + Add to Horizon Schedule
+                    </button>
+
+                    <!-- Horizon Schedule: table for <=4 entries, dropdown/select list beyond that -->
+                    <div id="horizonScheduleWrapper">
+                        <div class="overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-xs">
+                                <thead>
+                                    <tr class="text-left text-[10px] font-bold text-slate-400 uppercase tracking-wide border-b border-slate-200 dark:border-slate-700 dark:text-slate-500">
+                                        <th class="py-1.5 pr-2">Subject Name</th>
+                                        <th class="py-1.5 pr-2">Target Exam Date</th>
+                                        <th class="py-1.5 pr-2">Action Quick-Link</th>
+                                        <th class="py-1.5 pr-2 text-right">Remove</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="horizonScheduleTableBody">
+                                    <!-- Rows mount dynamically via javascript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Intelligent Daily Study Allocation Planner Framework Matrix Container -->
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2 dark:bg-slate-900 dark:border-slate-700 min-w-0">
+                    <h3 class="text-sm font-black text-slate-900 tracking-tight flex items-center gap-1.5 dark:text-white">🧠 Smart Scheduler Engine</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Analyzes incomplete checklist criteria, priority hard flags, and available daily parameters to output structured revision blocks.</p>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-300">⏱️ Daily Available Study Hours</label>
+                        <div class="relative rounded-md shadow-xs">
+                            <input type="number" id="dailyHoursInput" min="1" max="24" class="w-full border border-slate-300 rounded-lg p-1.5 text-xs focus:ring-2 focus:ring-blue-500 outline-hidden dark:bg-slate-800 dark:border-slate-600 dark:text-white" placeholder="e.g., 4">
+                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                <span class="text-xs text-slate-400 dark:text-slate-500">Hours / Day</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="generateAlgorithmicPlan()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-1.5 px-3 text-xs rounded-lg transition-colors cursor-pointer shadow-xs">
+                        Calculate Realistic Plan ⚡
+                    </button>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 dark:bg-slate-800/50 dark:border-slate-700">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1.5 dark:text-slate-500">📋 Executable Output Schedule Blocks</span>
+                        <div id="schedulerOutputPane" class="text-xs text-slate-600 font-medium h-28 overflow-y-auto custom-scrollbar space-y-1.5 dark:text-slate-300">
+                            <div class="text-center text-slate-400 pt-6 italic dark:text-slate-500">Input parameters above to run calculations.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right column: Upcoming Exam (top) + Chill Pill joke carousel (bottom), stacked -->
+                <div class="lg:col-span-2 flex flex-col gap-3 min-w-0">
+
+                    <!-- Upcoming Exam Countdown Block -->
+                    <div class="flex-1 bg-white rounded-2xl border border-slate-200 p-3 shadow-xs flex flex-col dark:bg-slate-900 dark:border-slate-700 min-w-0">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <h3 class="text-xs font-black text-slate-900 tracking-tight flex items-center gap-1 dark:text-white">⏳ Upcoming Exam</h3>
+                        </div>
+                        <div id="upcomingExamBlock" class="flex-1 flex flex-col justify-center min-w-0">
+                            <!-- Rendered dynamically via javascript -->
+                        </div>
+                    </div>
+
+                    <!-- Study Break Joke Carousel: 10 jokes, auto-rotating "chill pill" style -->
+                    <div class="flex-1 bg-white rounded-2xl border border-slate-200 p-3 shadow-xs flex flex-col dark:bg-slate-900 dark:border-slate-700 min-w-0 overflow-hidden">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <h3 class="text-xs font-black text-slate-900 tracking-tight flex items-center gap-1 dark:text-white">💊 Chill Pill</h3>
+                        </div>
+                        <div class="flex-1 relative min-h-[48px] overflow-hidden" id="jokeCarouselViewport">
+                            <div id="jokeCarouselTrack" class="flex flex-col h-full justify-center"></div>
+                        </div>
+                        <div class="flex justify-center gap-1 mt-1.5" id="jokeCarouselDots"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Curricular Semester Navigation Subsystem Router Bar -->
+            <div class="border-b border-slate-200 dark:border-slate-700">
+                <nav class="flex space-x-4" aria-label="Tabs">
+                    <button onclick="switchSemester('sem1')" id="tab-sem1" class="border-blue-600 text-blue-600 px-4 py-2 font-bold text-sm border-b-2 whitespace-nowrap cursor-pointer dark:text-blue-400 dark:border-blue-400">Semester I</button>
+                    <button onclick="switchSemester('sem2')" id="tab-sem2" class="border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 px-4 py-2 font-medium text-sm border-b-2 whitespace-nowrap cursor-pointer dark:text-slate-400 dark:hover:text-slate-200">Semester II</button>
+                    <button onclick="switchSemester('sem3')" id="tab-sem3" class="border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 px-4 py-2 font-medium text-sm border-b-2 whitespace-nowrap cursor-pointer dark:text-slate-400 dark:hover:text-slate-200">Semester III</button>
+                    <button onclick="switchSemester('sem4')" id="tab-sem4" class="border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 px-4 py-2 font-medium text-sm border-b-2 whitespace-nowrap cursor-pointer dark:text-slate-400 dark:hover:text-slate-200">Semester IV</button>
+                </nav>
+            </div>
+
+            <!-- Predefined Subjects Grid Core Matrix Dashboard View Canvas -->
+            <div class="space-y-4">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2 dark:text-white">📚 Active Course Core Curriculums</h2>
+                    <span class="text-xs font-bold text-slate-500 bg-slate-200 px-2.5 py-1 rounded-full dark:bg-slate-800 dark:text-slate-300" id="courseCountBadge">0 Courses Loaded</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="subjectsContainerGrid">
+                    <!-- Cards mount dynamically via javascript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 2: DEEP DIVE ISOLATED SUBJECT WORKING SPACE          -->
+        <!-- ========================================================= -->
+        <div id="subjectView" class="hidden space-y-6">
+            <!-- Breadcrumbs back link anchor component navigation element -->
+            <button onclick="navigateToHome()" class="inline-flex items-center text-sm font-bold text-blue-600 hover:text-blue-800 transition-colors group cursor-pointer">
+                ⬅️ Return to Main Portal Grid Dashboard
+            </button>
+
+            <!-- Active Selection Header Matrix Board Card Template -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-6 dark:bg-slate-900 dark:border-slate-700">
+                <div class="md:col-span-2 space-y-3 min-w-0">
+                    <div class="flex items-center space-x-2">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-700" id="detailCourseCode">CODE</span>
+                        <span class="text-xs font-semibold text-slate-400 dark:text-slate-500">Core Curriculum Requirement</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight break-words dark:text-white" id="detailCourseTitle">Course Name</h2>
+                    
+                    <!-- Mapped Resource Links Management Section Layout Block Row -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                        <div class="min-w-0">
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1 dark:text-slate-400">📋 Course Handout Asset</label>
+                            <div class="flex flex-col gap-1.5" id="handoutLinkGroup">
+                                <!-- Dynamic upload placeholder switches -->
+                            </div>
+                        </div>
+                        <div class="min-w-0">
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1 dark:text-slate-400">🔗 Study Materials Vault (Drive)</label>
+                            <div class="flex flex-col gap-1.5" id="resourcesLinkGroup">
+                                <!-- Dynamic upload placeholder switches -->
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1 dark:text-slate-400">👤 Private Notes & Personal Links</label>
+                            <div class="flex flex-col gap-1.5 w-full min-w-0" id="personalLinkGroup">
+                                <!-- Dynamic upload placeholder switches -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Previous Exam Scores and Checklist Coverage Progress Vectors -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 dark:bg-slate-800/50 dark:border-slate-700">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1 dark:text-slate-300">📊 Exam Score Benchmark</label>
+                        <div class="relative rounded-md shadow-xs">
+                            <input type="number" id="detailScoreInput" class="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-sm focus:ring-2 focus:ring-blue-500 outline-hidden font-bold dark:bg-slate-900 dark:border-slate-600 dark:text-white" placeholder="e.g., 85">
+                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                <span class="text-xs font-bold text-slate-400 dark:text-slate-500">%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pt-1 border-t border-slate-200 flex justify-between text-xs font-semibold text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                        <span>Syllabus Topics Tick Count:</span>
+                        <span id="moduleCompletionFraction" class="font-bold text-slate-900 dark:text-white">0 / 0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Structural layout tree workspace with floating timer utilities block -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                
+                <!-- Left-Hand Canvas: Multi-Layer Checklist for Predefined Handout Chapters -->
+                <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4 dark:bg-slate-900 dark:border-slate-700 min-w-0">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-3 dark:border-slate-700">
+                        <h3 class="text-lg font-bold text-slate-900 tracking-tight dark:text-white">🗂️ Predefined Chapter & Topic Syllabus Checklist</h3>
+                        <span class="text-xs text-slate-400 italic dark:text-slate-500">Data saved in browser localStorage</span>
+                    </div>
+
+                    <!-- Syllabus Checklist Mount Node Area Container -->
+                    <div id="syllabusTreeContainer" class="space-y-3">
+                        <!-- Checklist markup trees append here dynamically -->
+                    </div>
+                </div>
+
+                <!-- Right-Hand Canvas: Focus Clocks, Reminders, and Automatic Revision Queue Blocks -->
+                <div class="space-y-6 lg:sticky lg:top-24">
+                    
+                    <!-- Integrated Dual Mode Session Stopwatch Timer System Component -->
+                    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4 text-center dark:bg-slate-900 dark:border-slate-700">
+                        <div class="flex justify-between items-center border-b border-slate-100 pb-2 dark:border-slate-700">
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider dark:text-slate-500">⏱️ Session Focus Desk</span>
+                            <div class="bg-slate-100 p-0.5 rounded-lg inline-flex dark:bg-slate-800">
+                                <button onclick="setTimerMode('stopwatch')" id="btn-mode-stopwatch" class="px-2.5 py-1 text-[11px] font-bold rounded-md bg-white text-slate-800 shadow-xs cursor-pointer dark:bg-slate-700 dark:text-white">Count Up</button>
+                                <button onclick="setTimerMode('pomodoro')" id="btn-mode-pomodoro" class="px-2.5 py-1 text-[11px] font-medium rounded-md text-slate-500 cursor-pointer dark:text-slate-400">Pomodoro</button>
+                            </div>
+                        </div>
+
+                        <!-- Big Number Digits Container Layout Clock Screen -->
+                        <div class="text-4xl font-mono font-black text-slate-900 tracking-widest py-4 bg-slate-50 rounded-xl border border-slate-100 shadow-inner dark:bg-slate-800 dark:border-slate-700 dark:text-white" id="timerDigitsDisplay">
+                            00:00:00
+                        </div>
+
+                        <!-- Focus Clock Operation Controls Button Row Group -->
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="startFocusTimer()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-3 text-xs rounded-lg transition-colors cursor-pointer shadow-xs">Start ▶️</button>
+                            <button onclick="pauseFocusTimer()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 px-3 text-xs rounded-lg transition-colors cursor-pointer shadow-xs">Pause ⏸️</button>
+                            <button onclick="resetFocusTimer()" class="bg-slate-600 hover:bg-slate-700 text-white font-bold py-2 px-3 text-xs rounded-lg transition-colors cursor-pointer shadow-xs">Reset 🔄</button>
+                        </div>
+                    </div>
+
+                    <!-- Consolidated Reminders Calendar Flag Center Widget Card Container Component -->
+                    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-3 dark:bg-slate-900 dark:border-slate-700">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5 dark:text-slate-500">🔔 Active Scheduled Topic Reminders</h4>
+                        <div id="remindersWidgetPane" class="space-y-2 max-h-48 overflow-y-auto custom-scrollbar">
+                            <!-- Topic reminder elements populate dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Hard flagged specific topics list container -->
+                    <div class="bg-slate-900 rounded-2xl p-5 text-white shadow-md space-y-3 dark:bg-black dark:border dark:border-slate-700">
+                        <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">⚠️ Automatic High-Priority Revision Queue</h4>
+                        <p class="text-[11px] text-slate-400 leading-normal">Concepts flagged with "Hard" gather here automatically to populate scheduler queue priorities.</p>
+                        <div id="revisionQueueOutputPane" class="space-y-1.5 text-xs text-slate-300 font-mono h-32 overflow-y-auto custom-scrollbar">
+                            <!-- Priority elements mount dynamically -->
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Global Javascript Data Model Controller Framework Architecture Script Layer -->
+    <script>
+        // Core Curricular Matrices pre-scaffolded straight from official course details documentation
+        const CURRICULUM_TEMPLATES = {
+            'ac-mgr': {
+                code: 'SLAC501',
+                title: 'Accounting for Managers',
+                chapters: [
+                    { name: "Sess. 1-5: Overview of Accounting & Balance Sheet Terminology", topics: ["Meaning of accounting & information cycle requirements", "Money Measurement and Entity Concepts", "Going Concern and Cost Concept frameworks", "The Dual Aspect Concept Foundations", "Accounting Period, Conservatism and Realisation concepts"] },
+                    { name: "Sess. 6-10: Transaction Analysis & Traditional Ledger Entries", topics: ["Accounting Equation Approach Analysis", "Traditional Account Classifications & Debit/Credit Rules", "Journalizing Business Transactions", "Preparation of ledger books and Trial Balance verification"] },
+                    { name: "Sess. 11-15: Valuation Metrics & Depreciation Accounting", topics: ["Inventory valuation methods (FIFO and Weighted Average)", "Ind AS-2 Compliance Tracking Rules", "Tangible vs Intangible Amortization Scales", "Straight Line vs Diminishing Balance Methods"] },
+                    { name: "Sess. 16-23: Key Financial Statement & Cash Flow Compilation", topics: ["Format of Statement of Profit and Loss (Sch-III MCA)", "Format of Balance Sheet (Sch-III MCA)", "Cash Flow Statement Derivations (Ind AS-7)", "Operating, Investment, and Financing Component Segregations"] },
+                    { name: "Sess. 26-31: Cost Classification & Short-Term Shortfall Decision Making", topics: ["Classification by nature, function, variability & control", "CVP Analysis & Breakeven Point calculation", "Short-term decision-making alternatives evaluation", "VBA automation & dynamic spreadsheet application design"] }
+                ]
+            },
+            'data-sci': {
+                code: 'SHRM-501',
+                title: 'Data Science',
+                chapters: [
+                    { name: "Sess. 1-5: Foundations of Business Analytics & Exploratory Data Analysis", topics: ["Meaning & Scope of Business Data Science vs Analytics", "Data science lifecycle phase milestones", "Quantitative, Qualitative, Cross-Sectional & Time series scales", "Data preparation, missing values, outliers & transformations in Excel"] },
+                    { name: "Sess. 6-10: Descriptive Statistics & Visualizations in Excel", topics: ["Bar, line, pie, histogram, box plot, scatter diagram & heat-map", "Identifying appropriate diagrams for business data variables", "Relative and cumulative frequency distributions via pivot tables", "Measures of central tendency, dispersion, skewness & kurtosis"] },
+                    { name: "Sess. 11-23: Probability Foundations & Sampling Distributions", topics: ["Discrete probability distributions: Uniform, Binomial, and Poisson", "Continuous probability distributions: Normal and Exponential", "Sampling distributions and the Central Limit Theorem (CLT)", "Point estimators and developing confidence interval estimates"] },
+                    { name: "Sess. 24-32: Inferential Engine Hypothesis Testing & Chi-Square Tests", topics: ["Fundamentals of hypothesis testing and Type I/II errors", "One sample testing for mean and proportion parameters", "Two sample testing for means and market proportions matrix", "Chi-Square tests of independence and goodness of fit"] }
+                ]
+            },
+            'mgr-eco': {
+                code: 'SLEC501',
+                title: 'Managerial Economics',
+                chapters: [
+                    { name: "Sess. 1-5: Scarcity Frameworks & Demand-Supply Mechanics", topics: ["Opportunity Cost and Production Possibility Frontiers (PPF)", "Market Allocation Systems (Command vs Mixed Systems)", "Ceteris Paribus Principle Functional Mechanisms", "Factors affecting demand/supply curves vs movement along curves", "Price ceilings, price floors, taxes & market intervention outcomes"] },
+                    { name: "Sess. 6-10: Elasticity Scaling & Utility Maximization Analysis", topics: ["Price, Income, and Cross Price Elasticity Scales", "Linkage between elasticity and firm revenue streams", "Cardinal Utility & Law of Diminishing Marginal Utility", "Law of Equi-Marginal Utility and Consumer Surplus", "Ordinal Ranking, Indifference Curves & Budget Constraints"] },
+                    { name: "Sess. 11-13: Production Functions & Return Structures", topics: ["Short Run factor inputs and law of diminishing returns", "Relationship between total, marginal, and average product", "Long run production functions and returns to scale parameters", "Isoquant, Isocost line, and Expansion Path optimization"] },
+                    { name: "Sess. 14-25: Cost Analysis & Market Morphologies", topics: ["Implicit, explicit, sunk, opportunity, and economic costs", "Short run and long run cost function relationships", "Perfect competition allocative efficiency and price determination", "Monopoly power sources, measurement (HHI), and dead weight loss", "Three degrees of price discrimination logic and theorems"] },
+                    { name: "Sess. 26-33: Imperfect Markets, Game Theory & Market Failures", topics: ["Monopolistic competition product differentiation & selling costs", "Oligopoly collusive vs non-collusive kinked demand curves", "Price leadership forms, cartels, and duopoly pricing models", "Game theory, dominant strategies, and Nash equilibrium models", "Externalities, market failures, asymmetric info, and regulations"] }
+                ]
+            },
+            'fin-mgr': {
+                code: 'SLFI502',
+                title: 'Financial Management',
+                chapters: [
+                    { name: "Sess. 1-5: Corporate Architecture & The Financial System", topics: ["Forms of business organization and goal of the financial manager", "Agency problems and institutional cost control checks", "Functions and classification of financial markets and instruments", "Role of players, intermediaries, and regulatory environments"] },
+                    { name: "Sess. 6-12: Time Value of Money Foundations", topics: ["Nominal vs effective interest compounding chains", "Simple vs compound interest mathematical applications", "Future value and present value of a single amount", "Future and present value of multiple cash flows and annuities", "Perpetuities and continuous compounding frequencies"] },
+                    { name: "Sess. 14-24: Risk Appraisals & Security Valuation Models", topics: ["Realized vs expected returns, arithmetic vs geometric averages", "Portfolio risk, standard deviation, covariance & correlation", "Efficient frontier, capital allocation line, and market portfolio", "Systematic vs unsystematic risk, Beta, and CAPM / SML equations", "Bond valuation theorems, coupon rates, and YTM calculations"] },
+                    { name: "Sess. 25-33: Corporate Equity, Cost of Capital & Diagnostics", topics: ["Dividend Discount Model (DDM) with constant dividends & growth", "Two-stage and three-stage DDM valuations and P/E ratios", "Cost of debentures, term loans, preference, and equity capital", "Weighted Average Cost of Capital (WACC) matrix calculation", "Diagnostic ratios: Liquidity, profitability, efficiency, and leverage"] }
+                ]
+            },
+            'ob': {
+                code: 'SLHR501',
+                title: 'Organizational Behaviour',
+                chapters: [
+                    { name: "Sess. 1-5: Management Thought, Roles & Individual Learning", topics: ["Mintzberg's Managerial Roles and Essential Skills", "Scientific Management vs Administrative Approaches", "Hawthorne Studies, Theory X/Y, and Ouchi's Theory Z", "Definition of learning and classical/operant conditioning theories", "Methods of shaping behavior: Positive/Negative reinforcement schedules"] },
+                    { name: "Sess. 6-8: Job Attitudes & Cross-Cultural Value Dimensions", topics: ["Cognitive Dissonance Theory and components of attitudes", "Job satisfaction outcomes, commitment, and employee engagement", "Terminal vs Instrumental Values and generational value categories", "Hofstede's value dimensions of national culture framework", "The GLOBE Framework cultural value classifications"] },
+                    { name: "Sess. 9-15: Perception Pathways, Biases & Personality Models", topics: ["Factors influencing person perception and Attribution Theory", "Selective perception, halo/horns effects, and stereotyping shortcuts", "Rational decision-making model vs bounded rationality and intuition", "Common biases: Overconfidence, anchoring, availability, and escalation", "Big Five Personality Model, MBTI, and the Dark Triad traits", "Emotions, moods, and emotional labor (surface vs deep acting)"] },
+                    { name: "Sess. 16-20: Motivation Frameworks & Group Dynamics", topics: ["Early motivation models: Maslow, Herzberg, and McClelland Needs", "Contemporary models: Self-Determination, Goal-Setting, and Expectancy", "Equity Theory and dimensions of Organizational Justice", "Stages of Group Development: Forming through Adjourning lifecycle", "Group properties (roles, norms, status, size, cohesion, diversity)", "Groupthink, groupshift, and brainstorming techniques vs teams"] },
+                    { name: "Sess. 22-31: Leadership Theories, Power Dynamics & Culture Structures", topics: ["Trait, Behavioral (Managerial Grid), and Contingency leadership models", "Transactional, Transformational, Responsible, and Positive leadership", "Bases of formal and personal power and influence tactics", "Causes, consequences, and ethics of organizational politics", "Upward, downward, lateral, and informal communication channels", "Conflict process stages, bargaining strategies, and negotiation structures", "Common organizational structures and characteristics of corporate cultures"] }
+                ]
+            },
+            'spreadsheet-ess': {
+                code: 'SLFI503',
+                title: 'Spreadsheets Essentials for Managers',
+                chapters: [
+                    { name: "Sess. 1-2: Data Entry, Cleansing & Basic Math Operators", topics: ["Excel interface navigation and key productivity shortcuts", "Data cleaning: Removing duplicates and Text-to-Columns operations", "Data validation, trimming spaces, and text case transformations", "Basic cell references (absolute, relative) and mathematical operations", "Conditional logical operations using IF and IFS structures"] },
+                    { name: "Sess. 3-6: Advanced Formulas & What-If Analysis Frameworks", topics: ["Lookup frameworks: VLOOKUP, HLOOKUP, XLOOKUP, and INDEX-MATCH", "Financial evaluation functions: NPV, IRR, and PMT modeling", "What-If analysis engine: Goal Seek operations", "What-If analysis engine: Scenario Manager and tracking matrices", "Sensitivity analysis using single and double variable Data Tables"] },
+                    { name: "Sess. 7-10: Pivot Aggregations & Statistical Analysis ToolPak", topics: ["Creating, formatting, and analyzing structural PivotTables", "Visualizing aggregations using responsive PivotCharts and slicers", "Statistical capabilities: Summary descriptive statistics parameters", "Evaluating associations using correlation and regression tools", "Optimization modeling using Solver framework linear parameters"] },
+                    { name: "Sess. 12-21: Power Query, Data Modeling & Dashboard Engineering", topics: ["Advanced visualizations: Waterfall, Box & Whisker, and Funnel charts", "Writing queries and data extraction/transformation with Power Query", "Power Pivot data models and cross-functional dataset integrations", "Workbook protection configurations and automated data validation rules", "Automating workflows using basic Macros and VBA configurations", "Designing interactive dashboards with sliced analytical insights"] }
+                ]
+            },
+            'mktg-mgr': { code: 'SLMK501', title: 'Marketing Management-I', chapters: [{ name: "Core Course Syllabus Structure", topics: ["Market Segmentation Target Targeting Positioning (STP) analysis", "Marketing Mix 4Ps Architecture Matrix Strategy", "Consumer Buying Decision Journey Process Analysis", "Brand Equity Asset Architecture and Positioning Foundations"] }] },
+            'pers-eff': { code: 'SLHR502', title: 'Personal Effectiveness Management', chapters: [{ name: "Core Course Syllabus Structure", topics: ["Emotional Intelligence Self-Awareness Appraisals", "Time Management Task Matrixing Prioritization Actions", "Interpersonal Communication & Active Listening Frameworks", "Stress Management Cognitive Reframing System Tactics"] }] },
+            'mis': { code: 'SLIT502', title: 'Management Information Systems', chapters: [{ name: "Core Course Syllabus Structure", topics: ["Enterprise Resource Planning (ERP) System Architectures", "Customer Relationship Management (CRM) Integration Frameworks", "Supply Chain Management IT System Logistics Systems", "Business Intelligence Big Data Infrastructure Platforms"] }] }
+        };
+
+        const DATA_STORE = {
+            currentSemester: 'sem1',
+            activeSubjectKey: null,
+            timer: { mode: 'stopwatch', instanceId: null, elapsedSeconds: 0, pomodoroTargetSeconds: 1500, isRunning: false },
+            examConfig: { name: '', date: '' },
+            dailyAvailableHours: 4,
+            horizonSchedule: [],
+            usageStats: { totalStudySeconds: 0, lastVisitDate: null, streakCount: 0 },
+            subjects: {}
+        };
+
+        // Complete database hydration engine matching active templates down into sequential semesters
+        function bootstrapDatabaseSchema() {
+            ['sem1', 'sem2', 'sem3', 'sem4'].forEach(sem => {
+                Object.keys(CURRICULUM_TEMPLATES).forEach(templateKey => {
+                    const uniqueKey = `${sem}-${templateKey}`;
+                    const template = CURRICULUM_TEMPLATES[templateKey];
+                    
+                    DATA_STORE.subjects[uniqueKey] = {
+                        semester: sem,
+                        templateKey: templateKey,
+                        code: template.code,
+                        title: template.title,
+                        // Attach verified web-based textbook endpoints provided in documents
+                        handoutUrl: templateKey === 'ac-mgr' ? 'https://resource.cdn.icai.org/60915asb49580.pdf' : (templateKey === 'data-sci' ? 'https://normal-distribution-lab.vercel.app/' : ''),
+                        resourceUrl: '',
+                        personalUrl: '',
+                        personalLinks: [],
+                        previousScore: '',
+                        chapters: JSON.parse(JSON.stringify(template.chapters)),
+                        states: {}
+                    };
+                });
+            });
+        }
+
+        // Global Event Binding Configurations Architecture
+        document.addEventListener('DOMContentLoaded', () => {
+            bootstrapDatabaseSchema();
+            loadStateFromLocalStorage();
+            initializeGlobalListeners();
+            renderSubjectsGrid();
+            populateMultiExamSubjectSelect();
+            renderHorizonScheduleTable();
+            initializeDarkModeToggleIcon();
+            trackDailyVisit();
+            renderUsageStatsBlock();
+            initJokeCarousel();
+        });
+
+        // Chill Pill: Study Break Joke Carousel (10 jokes, auto-rotating)
+        const STUDY_BREAK_JOKES = [
+            "Why did the accountant cross the road? To balance the other side.",
+            "I told my professor my dog ate my assignment. He said good dogs read footnotes too.",
+            "Statistics: the only class where being 95% confident is still not being sure.",
+            "My study plan has two phases: 'I've got time' and 'why did I have time'.",
+            "Excel walked into a bar. Bartender said, 'we don't serve your type here.'",
+            "I'm not procrastinating, I'm doing side quests before the boss exam.",
+            "Coffee: because adulting requires a lot of pretending to be awake.",
+            "My degree in progress is basically a very expensive personality trait.",
+            "Group projects: where one person does the work and four people do the meeting.",
+            "The syllabus said 'light reading.' The syllabus lied."
+        ];
+
+        let jokeCarouselIndex = 0;
+        let jokeCarouselTimer = null;
+
+        function renderJokeCarouselSlide() {
+            const track = document.getElementById('jokeCarouselTrack');
+            const dotsWrap = document.getElementById('jokeCarouselDots');
+            if (!track) return;
+
+            track.innerHTML = `
+                <div class="w-full text-xs font-medium text-slate-600 leading-snug italic text-center px-1 break-words transition-opacity duration-500 dark:text-slate-300" id="jokeCarouselText">
+                    "${STUDY_BREAK_JOKES[jokeCarouselIndex]}"
+                </div>
+            `;
+
+            if (dotsWrap) {
+                dotsWrap.innerHTML = STUDY_BREAK_JOKES.map((_, i) =>
+                    `<span class="w-1.5 h-1.5 rounded-full transition-colors ${i === jokeCarouselIndex ? 'bg-blue-600 dark:bg-blue-400' : 'bg-slate-200 dark:bg-slate-700'}"></span>`
+                ).join('');
+            }
+        }
+
+        function advanceJokeCarousel() {
+            const textEl = document.getElementById('jokeCarouselText');
+            if (textEl) textEl.style.opacity = '0';
+            setTimeout(() => {
+                jokeCarouselIndex = (jokeCarouselIndex + 1) % STUDY_BREAK_JOKES.length;
+                renderJokeCarouselSlide();
+                const newTextEl = document.getElementById('jokeCarouselText');
+                if (newTextEl) {
+                    newTextEl.style.opacity = '0';
+                    requestAnimationFrame(() => { newTextEl.style.opacity = '1'; });
+                }
+            }, 300);
+        }
+
+        function initJokeCarousel() {
+            renderJokeCarouselSlide();
+            if (jokeCarouselTimer) clearInterval(jokeCarouselTimer);
+            jokeCarouselTimer = setInterval(advanceJokeCarousel, 4000);
+        }
+
+        // Dark / Light Mode Toggle
+        function initializeDarkModeToggleIcon() {
+            const icon = document.getElementById('darkModeToggleIcon');
+            if (!icon) return;
+            icon.innerText = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+        }
+
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('ibs_theme_mode_v1', isDark ? 'dark' : 'light');
+            initializeDarkModeToggleIcon();
+        }
+
+        // Populate the Multi-Subject Exam Schedule Manager subject dropdown
+        function populateMultiExamSubjectSelect() {
+            const select = document.getElementById('multiExamSubjectSelect');
+            if (!select) return;
+            select.innerHTML = '';
+            Object.keys(DATA_STORE.subjects).forEach(key => {
+                const sub = DATA_STORE.subjects[key];
+                if (sub.semester !== DATA_STORE.currentSemester) return;
+                const opt = document.createElement('option');
+                opt.value = key;
+                opt.innerText = `${sub.title} (${sub.code})`;
+                select.appendChild(opt);
+            });
+        }
+
+        // Add a new entry to the Multi-Subject Exam Schedule Manager list
+        function addSubjectToHorizonSchedule() {
+            const key = document.getElementById('multiExamSubjectSelect').value;
+            const date = document.getElementById('multiExamDateInput').value;
+            if (!key || !date) return;
+
+            // Replace any existing entry for this subject rather than duplicating it
+            DATA_STORE.horizonSchedule = DATA_STORE.horizonSchedule.filter(entry => entry.subjectKey !== key);
+            DATA_STORE.horizonSchedule.push({
+                id: `${key}-${Date.now()}`,
+                subjectKey: key,
+                date: date
+            });
+            saveStateToLocalStorage();
+            renderHorizonScheduleTable();
+        }
+
+        // Completely delete an entry from the schedule list
+        function removeSubjectFromHorizonSchedule(entryId) {
+            DATA_STORE.horizonSchedule = DATA_STORE.horizonSchedule.filter(entry => entry.id !== entryId);
+            saveStateToLocalStorage();
+            renderHorizonScheduleTable();
+        }
+
+        // Render the Multi-Subject Exam Schedule Manager table rows
+        function renderHorizonScheduleTable() {
+            const wrapper = document.getElementById('horizonScheduleWrapper');
+            if (!wrapper) return;
+
+            const entries = DATA_STORE.horizonSchedule
+                .map(entry => ({ entry, sub: DATA_STORE.subjects[entry.subjectKey] }))
+                .filter(item => item.sub && item.sub.semester === DATA_STORE.currentSemester);
+
+            if (entries.length === 0) {
+                wrapper.innerHTML = `<p class="py-4 text-center text-slate-400 italic text-xs dark:text-slate-500">No subjects added yet. Select a subject and date, then click "+ Add to Horizon Schedule".</p>`;
+                renderUpcomingExamBlock();
+                return;
+            }
+
+            if (entries.length > 4) {
+                // Beyond 4 entries: switch to a compact dropdown/select list instead of a growing table
+                wrapper.innerHTML = `
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1 dark:text-slate-400">${entries.length} Subjects Scheduled — Select to View</label>
+                    <select id="horizonScheduleDropdown" class="w-full border border-slate-300 rounded-lg p-2 text-sm outline-hidden focus:ring-2 focus:ring-blue-500 mb-2 dark:bg-slate-800 dark:border-slate-600 dark:text-white">
+                        ${entries.map(item => `<option value="${item.entry.id}">${item.sub.title} — ${item.entry.date}</option>`).join('')}
+                    </select>
+                    <div id="horizonDropdownActionsRow" class="flex justify-between items-center"></div>
+                `;
+                const renderActionsForSelection = () => {
+                    const select = document.getElementById('horizonScheduleDropdown');
+                    const selectedId = select.value;
+                    const item = entries.find(e => e.entry.id === selectedId);
+                    const actionsRow = document.getElementById('horizonDropdownActionsRow');
+                    if (!item || !actionsRow) return;
+                    actionsRow.innerHTML = `
+                        <button onclick="navigateToSubject('${item.entry.subjectKey}')" class="text-blue-600 hover:text-blue-800 font-semibold text-xs cursor-pointer">Go to Selection Matrix →</button>
+                        <button onclick="removeSubjectFromHorizonSchedule('${item.entry.id}')" class="text-red-500 hover:text-red-700 font-bold text-xs cursor-pointer">✕ Remove</button>
+                    `;
+                };
+                document.getElementById('horizonScheduleDropdown').addEventListener('change', renderActionsForSelection);
+                renderActionsForSelection();
+            } else {
+                // 4 or fewer entries: plain table view
+                wrapper.innerHTML = `
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="text-left text-[10px] font-bold text-slate-400 uppercase tracking-wide border-b border-slate-200 dark:border-slate-700 dark:text-slate-500">
+                                    <th class="py-2 pr-2">Subject Name</th>
+                                    <th class="py-2 pr-2">Target Exam Date</th>
+                                    <th class="py-2 pr-2">Action Quick-Link</th>
+                                    <th class="py-2 pr-2 text-right">Remove</th>
+                                </tr>
+                            </thead>
+                            <tbody id="horizonScheduleTableBody">
+                                ${entries.map(item => `
+                                    <tr class="border-b border-slate-100 last:border-0 dark:border-slate-800">
+                                        <td class="py-2.5 pr-2 font-semibold text-slate-800 dark:text-slate-100">${item.sub.title}</td>
+                                        <td class="py-2.5 pr-2 text-blue-700 font-bold dark:text-blue-400">${item.entry.date}</td>
+                                        <td class="py-2.5 pr-2">
+                                            <button onclick="navigateToSubject('${item.entry.subjectKey}')" class="text-blue-600 hover:text-blue-800 font-semibold text-xs cursor-pointer">Go to Selection Matrix →</button>
+                                        </td>
+                                        <td class="py-2.5 pr-2 text-right">
+                                            <button onclick="removeSubjectFromHorizonSchedule('${item.entry.id}')" class="text-red-500 hover:text-red-700 font-bold cursor-pointer">✕</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            renderUpcomingExamBlock();
+        }
+
+        // Small "Upcoming Exam" widget: shows nearest exam across ALL semesters + live, attractive countdown timer
+        let upcomingExamTimerHandle = null;
+        function renderUpcomingExamBlock() {
+            const el = document.getElementById('upcomingExamBlock');
+            if (!el) return;
+
+            if (upcomingExamTimerHandle) {
+                clearInterval(upcomingExamTimerHandle);
+                upcomingExamTimerHandle = null;
+            }
+
+            const now = new Date();
+            const upcoming = DATA_STORE.horizonSchedule
+                .map(entry => ({ entry, sub: DATA_STORE.subjects[entry.subjectKey] }))
+                .filter(item => item.sub && item.entry.date)
+                .map(item => ({ ...item, targetTime: new Date(item.entry.date + "T00:00:00").getTime() }))
+                .filter(item => item.targetTime >= now.setHours(0,0,0,0))
+                .sort((a, b) => a.targetTime - b.targetTime)[0];
+
+            if (!upcoming) {
+                el.innerHTML = `
+                    <div class="text-center py-6">
+                        <p class="text-3xl mb-2">😌</p>
+                        <p class="text-sm font-semibold text-slate-500 dark:text-slate-400">No exams are coming up, chill!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            el.innerHTML = `
+                <p class="text-sm font-bold text-slate-800 truncate dark:text-slate-100">${upcoming.sub.title}</p>
+                <p class="text-[10px] text-slate-400 mb-2 dark:text-slate-500">${upcoming.entry.date}</p>
+                <div id="upcomingExamTimerDisplay" class="timer-glow inline-flex justify-center gap-1 rounded-lg border border-blue-100 dark:border-indigo-800 px-2 py-1.5 mx-auto w-fit">
+                    <!-- Segments injected by tick() -->
+                </div>
+                <div id="usageStatsBlock" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 space-y-1.5">
+                    <!-- Rendered by renderUsageStatsBlock() -->
+                </div>
+            `;
+            renderUsageStatsBlock();
+
+            const renderSegments = (days, hours, mins, secs) => {
+                const seg = (val, label) => `
+                    <div class="flex flex-col items-center bg-white/70 dark:bg-slate-900/50 rounded-md px-1.5 py-1 min-w-[34px]">
+                        <span class="font-mono font-black text-sm text-blue-700 dark:text-indigo-300 leading-none">${String(val).padStart(2,'0')}</span>
+                        <span class="text-[8px] font-bold text-slate-400 uppercase tracking-wide mt-0.5">${label}</span>
+                    </div>
+                `;
+                return seg(days, 'Days') + seg(hours, 'Hrs') + seg(mins, 'Min') + seg(secs, 'Sec');
+            };
+
+            const tick = () => {
+                const display = document.getElementById('upcomingExamTimerDisplay');
+                if (!display) { clearInterval(upcomingExamTimerHandle); return; }
+                const diff = upcoming.targetTime - new Date().getTime();
+                if (diff <= 0) {
+                    display.innerHTML = `<div class="text-center font-bold text-emerald-600 dark:text-emerald-400 py-1 px-2 text-xs">🎯 Exam Day is Here!</div>`;
+                    clearInterval(upcomingExamTimerHandle);
+                    return;
+                }
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const secs = Math.floor((diff % (1000 * 60)) / 1000);
+                display.innerHTML = renderSegments(days, hours, mins, secs);
+            };
+            tick();
+            upcomingExamTimerHandle = setInterval(tick, 1000);
+        }
+
+        // Tracks total hours studied (from focus timer sessions), last visit gap, and daily visit streak
+        function renderUsageStatsBlock() {
+            const el = document.getElementById('usageStatsBlock');
+            if (!el) return;
+
+            const totalSeconds = DATA_STORE.usageStats.totalStudySeconds || 0;
+            const totalHours = (totalSeconds / 3600).toFixed(1);
+
+            const lastVisitStr = DATA_STORE.usageStats.lastVisitDate;
+            let lastVisitLabel = 'Today';
+            if (lastVisitStr) {
+                const diffDays = Math.round((startOfDay(new Date()) - startOfDay(new Date(lastVisitStr))) / 86400000);
+                if (diffDays <= 0) lastVisitLabel = 'Today';
+                else if (diffDays === 1) lastVisitLabel = 'Yesterday';
+                else lastVisitLabel = `${diffDays} days ago`;
+            }
+
+            const streak = DATA_STORE.usageStats.streakCount || 0;
+
+            const row = (icon, label, value) => `
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">${icon} ${label}</span>
+                    <span class="font-bold text-slate-800 dark:text-slate-100">${value}</span>
+                </div>
+            `;
+
+            el.innerHTML = `
+                ${row('⏱️', 'Hours Spent', `${totalHours} hrs`)}
+                ${row('📅', 'Last Visited', lastVisitLabel)}
+                ${row('🔥', 'Daily Streak', `${streak} day${streak === 1 ? '' : 's'}`)}
+            `;
+        }
+
+        function startOfDay(d) {
+            const copy = new Date(d);
+            copy.setHours(0,0,0,0);
+            return copy;
+        }
+
+        // Updates last-visit date and daily streak counter; call once per page load
+        function trackDailyVisit() {
+            const todayKey = startOfDay(new Date()).toISOString().slice(0,10);
+            const lastVisit = DATA_STORE.usageStats.lastVisitDate;
+
+            if (lastVisit === todayKey) {
+                // already counted today
+            } else if (lastVisit) {
+                const diffDays = Math.round((startOfDay(new Date()) - startOfDay(new Date(lastVisit))) / 86400000);
+                DATA_STORE.usageStats.streakCount = diffDays === 1 ? (DATA_STORE.usageStats.streakCount || 0) + 1 : 1;
+                DATA_STORE.usageStats.lastVisitDate = todayKey;
+            } else {
+                DATA_STORE.usageStats.streakCount = 1;
+                DATA_STORE.usageStats.lastVisitDate = todayKey;
+            }
+            saveStateToLocalStorage();
+        }
+
+        function initializeGlobalListeners() {
+            document.getElementById('dailyHoursInput').addEventListener('input', (e) => {
+                DATA_STORE.dailyAvailableHours = parseInt(e.target.value) || 0;
+                saveStateToLocalStorage();
+            });
+            document.getElementById('detailScoreInput').addEventListener('input', (e) => {
+                if (DATA_STORE.activeSubjectKey) {
+                    DATA_STORE.subjects[DATA_STORE.activeSubjectKey].previousScore = e.target.value;
+                    saveStateToLocalStorage();
+                    renderSubjectsGrid();
+                }
+            });
+        }
+
+        // Single Tab Virtual Viewport Router
+        function switchSemester(semKey) {
+            DATA_STORE.currentSemester = semKey;
+            ['sem1', 'sem2', 'sem3', 'sem4'].forEach(k => {
+                const btn = document.getElementById(`tab-${k}`);
+                if (k === semKey) {
+                    btn.className = "border-blue-600 text-blue-600 px-4 py-2 font-bold text-sm border-b-2 whitespace-nowrap cursor-pointer";
+                } else {
+                    btn.className = "border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 px-4 py-2 font-medium text-sm border-b-2 whitespace-nowrap cursor-pointer";
+                }
+            });
+            renderSubjectsGrid();
+            populateMultiExamSubjectSelect();
+            renderHorizonScheduleTable();
+        }
+
+        function navigateToSubject(subjectKey) {
+            DATA_STORE.activeSubjectKey = subjectKey;
+            const sub = DATA_STORE.subjects[subjectKey];
+
+            document.getElementById('detailCourseCode').innerText = sub.code;
+            document.getElementById('detailCourseTitle').innerText = sub.title;
+            document.getElementById('detailScoreInput').value = sub.previousScore || '';
+
+            renderResourceLinkRow(subjectKey);
+            renderSyllabusTree(subjectKey);
+            updateSubjectViewStats();
+
+            document.getElementById('homeView').classList.add('hidden');
+            document.getElementById('subjectView').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Return to overview page
+        function navigateToHome() {
+            DATA_STORE.activeSubjectKey = null;
+            document.getElementById('subjectView').classList.add('hidden');
+            document.getElementById('homeView').classList.remove('hidden');
+            renderSubjectsGrid();
+        }
+
+        // Hyperlink Resource Injector Controls
+        function renderResourceLinkRow(key) {
+            const sub = DATA_STORE.subjects[key];
+            
+            // Handout Link Asset Area
+            const handoutContainer = document.getElementById('handoutLinkGroup');
+            if(sub.handoutUrl) {
+                handoutContainer.innerHTML = `
+                    <a href="${sub.handoutUrl}" target="_blank" class="bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold rounded-lg p-2 text-center truncate hover:bg-blue-100 transition-colors block dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-700">📄 View Predefined Handout</a>
+                    <button onclick="clearCustomLink('${key}', 'handoutUrl')" class="text-[10px] text-red-500 hover:underline cursor-pointer block text-left">Remove URL</button>
+                `;
+            } else {
+                handoutContainer.innerHTML = `
+                    <div class="flex gap-1">
+                        <input type="text" id="handoutInput" placeholder="Paste link..." class="bg-white border border-slate-300 rounded-l-lg p-1 text-xs w-full min-w-0 outline-hidden dark:bg-slate-800 dark:border-slate-600 dark:text-white">
+                        <button onclick="saveCustomLink('${key}', 'handoutUrl', 'handoutInput')" class="bg-slate-800 text-white px-2.5 text-xs rounded-r-lg font-bold hover:bg-slate-900 cursor-pointer shrink-0">+</button>
+                    </div>
+                `;
+            }
+
+            // Reference Study Resources Vault (Drive Target Input Area)
+            const resourcesContainer = document.getElementById('resourcesLinkGroup');
+            if(sub.resourceUrl) {
+                resourcesContainer.innerHTML = `
+                    <a href="${sub.resourceUrl}" target="_blank" class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-lg p-2 text-center truncate hover:bg-emerald-100 transition-colors block dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-700">📚 Reference Drive Vault</a>
+                    <button onclick="clearCustomLink('${key}', 'resourceUrl')" class="text-[10px] text-red-500 hover:underline cursor-pointer block text-left">Remove URL</button>
+                `;
+            } else {
+                resourcesContainer.innerHTML = `
+                    <div class="flex gap-1">
+                        <input type="text" id="resourceInput" placeholder="Paste Drive link..." class="bg-white border border-slate-300 rounded-l-lg p-1 text-xs w-full min-w-0 outline-hidden dark:bg-slate-800 dark:border-slate-600 dark:text-white">
+                        <button onclick="saveCustomLink('${key}', 'resourceUrl', 'resourceInput')" class="bg-slate-800 text-white px-2.5 text-xs rounded-r-lg font-bold hover:bg-slate-900 cursor-pointer shrink-0">+</button>
+                    </div>
+                `;
+            }
+
+            // Student Direct Personal Link Entry (multiple files/links supported)
+            renderPersonalLinksGroup(key);
+        }
+
+        // Renders the Private Notes & Personal Links list: multiple entries,
+        // fixed-width rows (matching the box), scrollbar appears after 3 items.
+        function renderPersonalLinksGroup(key) {
+            const sub = DATA_STORE.subjects[key];
+            const personalContainer = document.getElementById('personalLinkGroup');
+            if (!Array.isArray(sub.personalLinks)) sub.personalLinks = [];
+
+            let existingItemsHtml = '';
+            if (sub.personalLinks.length > 0) {
+                existingItemsHtml = `
+                    <div class="flex flex-col gap-1.5 max-h-[84px] overflow-y-auto custom-scrollbar pr-1 w-full">
+                        ${sub.personalLinks.map((link, idx) => `
+                            <div class="flex items-center gap-1 w-full">
+                                <a href="${link}" target="_blank" class="bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold rounded-lg p-2 text-center truncate hover:bg-amber-100 transition-colors block flex-1 min-w-0 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700" title="${link}">🔗 File ${idx + 1}</a>
+                                <button onclick="removePersonalLink('${key}', ${idx})" class="text-[10px] text-red-500 hover:underline cursor-pointer shrink-0 px-1">✕</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            personalContainer.innerHTML = `
+                ${existingItemsHtml}
+                <div class="flex gap-1 w-full">
+                    <input type="text" id="personalInput" placeholder="Paste link..." class="bg-white border border-slate-300 rounded-l-lg p-1 text-xs w-full min-w-0 outline-hidden dark:bg-slate-800 dark:border-slate-600 dark:text-white">
+                    <button onclick="addPersonalLink('${key}')" class="bg-slate-800 text-white px-2.5 text-xs rounded-r-lg font-bold hover:bg-slate-900 cursor-pointer shrink-0">+</button>
+                </div>
+            `;
+        }
+
+        function addPersonalLink(subjectKey) {
+            const input = document.getElementById('personalInput');
+            const val = input.value.trim();
+            if (val) {
+                if (!Array.isArray(DATA_STORE.subjects[subjectKey].personalLinks)) {
+                    DATA_STORE.subjects[subjectKey].personalLinks = [];
+                }
+                DATA_STORE.subjects[subjectKey].personalLinks.push(val);
+                saveStateToLocalStorage();
+                renderPersonalLinksGroup(subjectKey);
+            }
+        }
+
+        function removePersonalLink(subjectKey, index) {
+            DATA_STORE.subjects[subjectKey].personalLinks.splice(index, 1);
+            saveStateToLocalStorage();
+            renderPersonalLinksGroup(subjectKey);
+        }
+
+        function saveCustomLink(subjectKey, field, inputId) {
+            const val = document.getElementById(inputId).value.trim();
+            if(val) {
+                DATA_STORE.subjects[subjectKey][field] = val;
+                saveStateToLocalStorage();
+                renderResourceLinkRow(subjectKey);
+            }
+        }
+
+        function clearCustomLink(subjectKey, field) {
+            DATA_STORE.subjects[subjectKey][field] = '';
+            saveStateToLocalStorage();
+            renderResourceLinkRow(subjectKey);
+        }
+
+        // Render Home Grid Dashboard Metrics
+        function renderSubjectsGrid() {
+            const container = document.getElementById('subjectsContainerGrid');
+            container.innerHTML = '';
+            
+            let matchCount = 0;
+            Object.keys(DATA_STORE.subjects).forEach(key => {
+                const sub = DATA_STORE.subjects[key];
+                if (sub.semester !== DATA_STORE.currentSemester) return;
+                matchCount++;
+
+                const totalTopics = sub.chapters.reduce((acc, chap) => acc + chap.topics.length, 0);
+                let completedCount = 0;
+                Object.keys(sub.states).forEach(topicKey => {
+                    if(sub.states[topicKey].checked) completedCount++;
+                });
+                const pct = totalTopics > 0 ? Math.round((completedCount / totalTopics) * 100) : 0;
+
+                const card = document.createElement('div');
+                card.className = "bg-white border border-slate-200 rounded-2xl p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between space-y-4 relative group border-l-4 border-l-blue-600 dark:bg-slate-900 dark:border-slate-700 dark:border-l-blue-500 min-w-0";
+                card.innerHTML = `
+                    <div class="space-y-2 min-w-0">
+                        <div class="flex justify-between items-start gap-2">
+                            <span class="text-[10px] font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-600 font-bold dark:bg-slate-800 dark:text-slate-300 shrink-0">${sub.code || 'CORE'}</span>
+                            ${sub.previousScore ? `<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded dark:bg-emerald-900/40 dark:text-emerald-300 dark:border-emerald-700 shrink-0 whitespace-nowrap">Benchmark: ${sub.previousScore}%</span>` : ''}
+                        </div>
+                        <h3 class="font-black text-slate-900 text-base leading-snug tracking-tight group-hover:text-blue-600 transition-colors dark:text-white break-words">${sub.title}</h3>
+                        <p class="text-xs text-slate-400 font-medium dark:text-slate-500">${sub.chapters.length} Detailed Handbook Chapters</p>
+                    </div>
+
+                    <div class="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-700">
+                        <div class="flex justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
+                            <span>Syllabus Covered:</span>
+                            <span class="font-bold text-slate-900 dark:text-white">${pct}%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden dark:bg-slate-800">
+                            <div class="bg-blue-600 h-1.5 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                        <button onclick="navigateToSubject('${key}')" class="w-full bg-slate-50 hover:bg-blue-50 hover:text-blue-700 text-slate-700 font-bold py-2 px-4 text-xs rounded-xl border border-slate-200 transition-all text-center block cursor-pointer dark:bg-slate-800 dark:text-slate-200 dark:border-slate-600 dark:hover:bg-blue-900/40 dark:hover:text-blue-300">
+                            Open Dashboard Workspace 📂
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            document.getElementById('courseCountBadge').innerText = `${matchCount} Courses Loaded for ${DATA_STORE.currentSemester.toUpperCase()}`;
+        }
+
+        // Render Multi-Layered Checklist Syllabus Configuration View Trees
+        function renderSyllabusTree(subjectKey) {
+            const container = document.getElementById('syllabusTreeContainer');
+            container.innerHTML = '';
+            const sub = DATA_STORE.subjects[subjectKey];
+
+            sub.chapters.forEach((chap, cIdx) => {
+                const chapCard = document.createElement('div');
+                chapCard.className = "border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50 shadow-xs dark:border-slate-700 dark:bg-slate-800/40";
+                
+                let topicRowsHtml = '';
+                chap.topics.forEach((topic, tIdx) => {
+                    const uniqueStorageKey = `${subjectKey}-c${cIdx}-t${tIdx}`;
+                    const stateObj = sub.states[uniqueStorageKey] || { checked: false, hard: false, date: '' };
+
+                    topicRowsHtml += `
+                        <div class="p-3 bg-white border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs dark:bg-slate-900 dark:border-slate-700">
+                            <div class="flex items-start space-x-2.5 flex-1">
+                                <input type="checkbox" id="check-${uniqueStorageKey}" onchange="toggleTopicState('${subjectKey}', '${uniqueStorageKey}', 'checked')" ${stateObj.checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded text-blue-600 border-slate-300 focus:ring-blue-500 cursor-pointer">
+                                <label for="check-${uniqueStorageKey}" class="font-medium text-slate-700 leading-tight break-words dark:text-slate-200 ${stateObj.checked ? 'line-through text-slate-400 font-normal dark:text-slate-500' : ''}">${topic}</label>
+                            </div>
+                            <div class="flex items-center space-x-2 self-end sm:self-auto">
+                                <button onclick="toggleTopicState('${subjectKey}', '${uniqueStorageKey}', 'hard')" class="px-2 py-1 rounded font-bold text-[10px] transition-colors cursor-pointer border shrink-0 ${stateObj.hard ? 'bg-amber-100 text-amber-800 border-amber-300 shadow-xs dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-700' : 'bg-slate-50 text-slate-400 border-slate-200 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-500 dark:border-slate-600 dark:hover:bg-slate-700'}">
+                                    ⚠️ Hard
+                                </button>
+                                <div class="flex items-center space-x-1 border border-slate-200 bg-slate-50 rounded px-1.5 py-0.5 dark:border-slate-600 dark:bg-slate-800 shrink-0">
+                                    <span class="text-[10px]">📅</span>
+                                    <input type="date" id="date-${uniqueStorageKey}" onchange="updateTopicReminderDate('${subjectKey}', '${uniqueStorageKey}', this.value)" value="${stateObj.date || ''}" class="bg-transparent border-0 text-[10px] text-slate-600 focus:ring-0 p-0 outline-hidden w-24 dark:text-slate-300">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                chapCard.innerHTML = `
+                    <div class="p-3 bg-slate-100 font-bold text-xs text-slate-700 tracking-tight flex justify-between items-center gap-2 dark:bg-slate-800 dark:text-slate-200">
+                        <span class="break-words">📦 ${chap.name}</span>
+                        <span class="text-[10px] font-medium text-slate-400 shrink-0 dark:text-slate-500">${chap.topics.length} Requirements</span>
+                    </div>
+                    <div class="divide-y divide-slate-100">
+                        ${topicRowsHtml}
+                    </div>
+                `;
+                container.appendChild(chapCard);
+            });
+        }
+
+        function toggleTopicState(subjectKey, storageKey, field) {
+            const sub = DATA_STORE.subjects[subjectKey];
+            if (!sub.states[storageKey]) {
+                sub.states[storageKey] = { checked: false, hard: false, date: '' };
+            }
+            
+            if (field === 'checked') {
+                sub.states[storageKey].checked = !sub.states[storageKey].checked;
+            } else if (field === 'hard') {
+                sub.states[storageKey].hard = !sub.states[storageKey].hard;
+            }
+
+            saveStateToLocalStorage();
+            
+            if(field === 'checked') {
+                const labelElement = document.querySelector(`label[for="check-${storageKey}"]`);
+                if(labelElement) {
+                    if(sub.states[storageKey].checked) {
+                        labelElement.classList.add('line-through', 'text-slate-400', 'font-normal');
+                    } else {
+                        labelElement.classList.remove('line-through', 'text-slate-400', 'font-normal');
+                    }
+                }
+            }
+            updateSubjectViewStats();
+        }
+
+        function updateTopicReminderDate(subjectKey, storageKey, value) {
+            const sub = DATA_STORE.subjects[subjectKey];
+            if (!sub.states[storageKey]) {
+                sub.states[storageKey] = { checked: false, hard: false, date: '' };
+            }
+            sub.states[storageKey].date = value;
+            saveStateToLocalStorage();
+            updateSubjectViewStats();
+        }
+
+        function updateSubjectViewStats() {
+            if (!DATA_STORE.activeSubjectKey) return;
+            const sub = DATA_STORE.subjects[DATA_STORE.activeSubjectKey];
+
+            let total = 0;
+            let covered = 0;
+            
+            sub.chapters.forEach((chap, cIdx) => {
+                chap.topics.forEach((topic, tIdx) => {
+                    total++;
+                    const key = `${DATA_STORE.activeSubjectKey}-c${cIdx}-t${tIdx}`;
+                    if (sub.states[key] && sub.states[key].checked) covered++;
+                });
+            });
+
+            document.getElementById('moduleCompletionFraction').innerText = `${covered} / ${total}`;
+            renderSideWidgets(DATA_STORE.activeSubjectKey);
+        }
+
+        function renderSideWidgets(subjectKey) {
+            const sub = DATA_STORE.subjects[subjectKey];
+            const queuePane = document.getElementById('revisionQueueOutputPane');
+            const remindersPane = document.getElementById('remindersWidgetPane');
+
+            queuePane.innerHTML = '';
+            remindersPane.innerHTML = '';
+
+            let hardCount = 0;
+            let reminderCount = 0;
+
+            sub.chapters.forEach((chap, cIdx) => {
+                chap.topics.forEach((topic, tIdx) => {
+                    const key = `${subjectKey}-c${cIdx}-t${tIdx}`;
+                    const state = sub.states[key];
+                    
+                    if (state) {
+                        if (state.hard) {
+                            hardCount++;
+                            const node = document.createElement('div');
+                            node.className = "bg-slate-800/80 p-2 rounded text-[11px] border-l-2 border-l-amber-400 leading-tight";
+                            node.innerText = `🚨 ${topic}`;
+                            queuePane.appendChild(node);
+                        }
+                        if (state.date) {
+                            reminderCount++;
+                            const node = document.createElement('div');
+                            node.className = "bg-slate-50 border border-slate-200 rounded p-2 text-[11px] flex justify-between items-center gap-2 font-medium shadow-2xs dark:bg-slate-800 dark:border-slate-700";
+                            node.innerHTML = `
+                                <span class="text-slate-700 truncate pr-2 dark:text-slate-300">📅 ${topic}</span>
+                                <span class="bg-blue-100 text-blue-800 text-[9px] font-bold px-1.5 py-0.5 rounded-sm whitespace-nowrap shrink-0 dark:bg-blue-900/40 dark:text-blue-300">${state.date}</span>
+                            `;
+                            remindersPane.appendChild(node);
+                        }
+                    }
+                });
+            });
+
+            if(hardCount === 0) {
+                queuePane.innerHTML = '<div class="text-slate-500 italic text-center pt-8 text-[11px]">No hard topics flagged.</div>';
+            }
+            if(reminderCount === 0) {
+                remindersPane.innerHTML = '<div class="text-slate-400 italic text-center pt-8 text-[11px]">No calendar reminders scheduled.</div>';
+            }
+        }
+
+        // Dual Mode Timing Framework
+        function setTimerMode(modeKey) {
+            if (DATA_STORE.timer.isRunning) {
+                clearInterval(DATA_STORE.timer.instanceId);
+                DATA_STORE.timer.isRunning = false;
+            }
+            DATA_STORE.timer.mode = modeKey;
+            DATA_STORE.timer.elapsedSeconds = 0;
+
+            const btnUp = document.getElementById('btn-mode-stopwatch');
+            const btnPom = document.getElementById('btn-mode-pomodoro');
+
+            if(modeKey === 'stopwatch') {
+                btnUp.className = "px-2.5 py-1 text-[11px] font-bold rounded-md bg-white text-slate-800 shadow-xs cursor-pointer";
+                btnPom.className = "px-2.5 py-1 text-[11px] font-medium text-slate-500 cursor-pointer";
+            } else {
+                btnPom.className = "px-2.5 py-1 text-[11px] font-bold rounded-md bg-white text-slate-800 shadow-xs cursor-pointer";
+                btnUp.className = "px-2.5 py-1 text-[11px] font-medium text-slate-500 cursor-pointer";
+            }
+            updateTimerDigitsDisplay();
+        }
+
+        function updateTimerDigitsDisplay() {
+            const pane = document.getElementById('timerDigitsDisplay');
+            let displaySecs = 0;
+
+            if (DATA_STORE.timer.mode === 'stopwatch') {
+                displaySecs = DATA_STORE.timer.elapsedSeconds;
+            } else {
+                displaySecs = DATA_STORE.timer.pomodoroTargetSeconds - DATA_STORE.timer.elapsedSeconds;
+                if (displaySecs < 0) displaySecs = 0;
+            }
+
+            const hrs = Math.floor(displaySecs / 3600);
+            const mins = Math.floor((displaySecs % 3600) / 60);
+            const secs = displaySecs % 60;
+
+            pane.innerText = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function startFocusTimer() {
+            if (DATA_STORE.timer.isRunning) return;
+            DATA_STORE.timer.isRunning = true;
+            DATA_STORE.timer.instanceId = setInterval(() => {
+                DATA_STORE.timer.elapsedSeconds++;
+                DATA_STORE.usageStats.totalStudySeconds = (DATA_STORE.usageStats.totalStudySeconds || 0) + 1;
+                if (DATA_STORE.timer.elapsedSeconds % 10 === 0) saveStateToLocalStorage();
+                renderUsageStatsBlock();
+                updateTimerDigitsDisplay();
+
+                if (DATA_STORE.timer.mode === 'pomodoro' && DATA_STORE.timer.elapsedSeconds >= DATA_STORE.timer.pomodoroTargetSeconds) {
+                    clearInterval(DATA_STORE.timer.instanceId);
+                    DATA_STORE.timer.isRunning = false;
+                    alert("🎯 Focus block complete! Take a brief constructive break.");
+                    resetFocusTimer();
+                }
+            }, 1000);
+        }
+
+        function pauseFocusTimer() {
+            clearInterval(DATA_STORE.timer.instanceId);
+            DATA_STORE.timer.isRunning = false;
+            saveStateToLocalStorage();
+        }
+
+        function resetFocusTimer() {
+            clearInterval(DATA_STORE.timer.instanceId);
+            DATA_STORE.timer.isRunning = false;
+            DATA_STORE.timer.elapsedSeconds = 0;
+            updateTimerDigitsDisplay();
+        }
+
+        // Countdown Framework Thread Engine
+        function startCountdownEngine() {
+            const output = document.getElementById('countdownDisplay');
+            const targetDateStr = DATA_STORE.examConfig.date;
+            const targetName = DATA_STORE.examConfig.name || 'Exam Target';
+
+            document.getElementById('globalExamName').value = DATA_STORE.examConfig.name;
+            document.getElementById('globalExamDate').value = targetDateStr;
+
+            if (!targetDateStr) {
+                output.innerText = "Set Target Date to Initialize Clock";
+                output.className = "text-center font-mono font-bold text-xs bg-black/20 py-2 rounded text-slate-300";
+                return;
+            }
+
+            const executeDiffCalculation = () => {
+                const targetTime = new Date(targetDateStr + "T00:00:00").getTime();
+                const now = new Date().getTime();
+                const diff = targetTime - now;
+
+                if (diff <= 0) {
+                    output.innerText = `🎯 ${targetName}: Target Horizon Arrived`;
+                    output.className = "text-center font-mono font-bold text-xs bg-black/20 py-2 rounded text-rose-400";
+                    return;
+                }
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                output.innerText = `${days} Days, ${hours} Hours Left`;
+            };
+            
+            executeDiffCalculation();
+        }
+
+        // Algorithmic Plan Matrix Logic Engine Calculations
+        function generateAlgorithmicPlan() {
+            const pane = document.getElementById('schedulerOutputPane');
+            pane.innerHTML = '';
+
+            const hours = DATA_STORE.dailyAvailableHours;
+            if (hours <= 0) {
+                pane.innerHTML = '<div class="text-rose-600 font-bold text-xs">⚠️ Input available daily parameters to calculate paths.</div>';
+                return;
+            }
+
+            let revisionPool = [];
+            let contentPool = [];
+
+            Object.keys(DATA_STORE.subjects).forEach(sKey => {
+                const sub = DATA_STORE.subjects[sKey];
+                if (sub.semester !== DATA_STORE.currentSemester) return;
+
+                sub.chapters.forEach((chap, cIdx) => {
+                    chap.topics.forEach((topic, tIdx) => {
+                        const key = `${sKey}-c${cIdx}-t${tIdx}`;
+                        const state = sub.states[key] || { checked: false, hard: false };
+                        
+                        if (!state.checked) {
+                            const label = `[${sub.code}] ${topic}`;
+                            if (state.hard) revisionPool.push(label);
+                            else contentPool.push(label);
+                        }
+                    });
+                });
+            });
+
+            if (revisionPool.length === 0 && contentPool.length === 0) {
+                pane.innerHTML = '<div class="text-emerald-600 font-bold text-xs">🎉 All objectives marked complete. Run case simulations or study notes!</div>';
+                return;
+            }
+
+            const blockMinutes = Math.floor((hours * 60) / 3);
+            const targets = [
+                { title: "Block 1: High Priority Weakness Sprint 🚨", pool: revisionPool.length ? revisionPool : contentPool },
+                { title: "Block 2: Active Handbook Directive Coverage 📦", pool: contentPool.length ? contentPool : revisionPool },
+                { title: "Block 3: Comprehensive Multi-Concept Deep-Dive 🧠", pool: contentPool.length > 1 ? contentPool.slice(1) : (revisionPool.length ? revisionPool : contentPool) }
+            ];
+
+            targets.forEach(block => {
+                const selection = block.pool[Math.floor(Math.random() * block.pool.length)] || "General Capstone Architecture Review";
+                const row = document.createElement('div');
+                row.className = "bg-white p-2.5 rounded-lg border border-slate-200 shadow-2xs flex justify-between items-center gap-2 text-xs dark:bg-slate-800 dark:border-slate-700";
+                row.innerHTML = `
+                    <div class="min-w-0">
+                        <span class="block font-black text-slate-900 dark:text-white break-words">${block.title}</span>
+                        <span class="block text-slate-500 truncate dark:text-slate-400">${selection}</span>
+                    </div>
+                    <span class="bg-blue-100 text-blue-800 font-bold px-2 py-1 rounded-md text-[10px] whitespace-nowrap shrink-0 dark:bg-blue-900/40 dark:text-blue-300">${blockMinutes} Mins</span>
+                `;
+                pane.appendChild(row);
+            });
+        }
+
+        // Local Storage State Persister Infrastructure Layer
+        function saveStateToLocalStorage() {
+            localStorage.setItem('ibs_planner_complete_ultimate_v7', JSON.stringify(DATA_STORE));
+        }
+
+        function loadStateFromLocalStorage() {
+            const raw = localStorage.getItem('ibs_planner_complete_ultimate_v7');
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    if (parsed.currentSemester) DATA_STORE.currentSemester = parsed.currentSemester;
+                    if (parsed.examConfig) DATA_STORE.examConfig = parsed.examConfig;
+                    if (parsed.dailyAvailableHours) DATA_STORE.dailyAvailableHours = parsed.dailyAvailableHours;
+                    if (Array.isArray(parsed.horizonSchedule)) DATA_STORE.horizonSchedule = parsed.horizonSchedule;
+                    if (parsed.usageStats) DATA_STORE.usageStats = Object.assign(DATA_STORE.usageStats, parsed.usageStats);
+                    
+                    if (parsed.subjects) {
+                        Object.keys(parsed.subjects).forEach(k => {
+                            if (DATA_STORE.subjects[k]) {
+                                DATA_STORE.subjects[k].handoutUrl = parsed.subjects[k].handoutUrl || DATA_STORE.subjects[k].handoutUrl;
+                                DATA_STORE.subjects[k].resourceUrl = parsed.subjects[k].resourceUrl || DATA_STORE.subjects[k].resourceUrl;
+                                DATA_STORE.subjects[k].personalUrl = parsed.subjects[k].personalUrl || DATA_STORE.subjects[k].personalUrl;
+                                DATA_STORE.subjects[k].personalLinks = Array.isArray(parsed.subjects[k].personalLinks) ? parsed.subjects[k].personalLinks : [];
+                                DATA_STORE.subjects[k].previousScore = parsed.subjects[k].previousScore || '';
+                                DATA_STORE.subjects[k].states = parsed.subjects[k].states || {};
+                            }
+                        });
+                    }
+                } catch (e) {
+                    console.error("Local storage initialization failed.", e);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
